@@ -1,0 +1,52 @@
+import java.util.Arrays;
+import java.util.Scanner;
+
+public class BellmanFord {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int INF = 999;
+
+        System.out.println("Enter the number of vertices:");
+        int n = sc.nextInt();
+
+        int[][] a = new int[n + 1][n + 1];
+
+        System.out.println("Enter the adjacency matrix (use 0 for no path):");
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= n; j++) {
+                a[i][j] = sc.nextInt();
+                if (i != j && a[i][j] == 0)
+                    a[i][j] = INF;
+            }
+        }
+
+        System.out.println("Enter the source vertex:");
+        int src = sc.nextInt();
+
+        int[] d = new int[n + 1];
+        Arrays.fill(d, INF);
+        d[src] = 0;
+
+        for (int k = 1; k < n; k++)
+            for (int u = 1; u <= n; u++)
+                for (int v = 1; v <= n; v++)
+                    if (d[u] != INF && a[u][v] != INF &&
+                        d[v] > d[u] + a[u][v])
+                        d[v] = d[u] + a[u][v];
+
+        for (int u = 1; u <= n; u++)
+            for (int v = 1; v <= n; v++)
+                if (d[u] != INF && a[u][v] != INF &&
+                    d[v] > d[u] + a[u][v]) {
+                    System.out.println("The Graph contains a negative edge cycle!");
+                    sc.close();
+                    return;
+                }
+
+        for (int i = 1; i <= n; i++)
+            System.out.println("Distance from source " + src +
+                " to " + i + " is: " + d[i]);
+
+        sc.close();
+    }
+}
