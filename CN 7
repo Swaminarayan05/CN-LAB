@@ -1,0 +1,59 @@
+****UDP SERVER SIDE****
+import java.net.*;
+import java.util.Scanner;
+
+public class udpserver {
+    public static void main(String[] args) throws Exception {
+        Scanner scan = new Scanner(System.in);
+        System.out.println("Server ready\nWaiting for connection...\n");
+
+        DatagramSocket socket = new DatagramSocket(4000);
+
+        // 1. Receive client notification
+        byte[] buf = new byte[1024];
+        DatagramPacket packet = new DatagramPacket(buf, buf.length);
+        socket.receive(packet);
+
+        System.out.println(new String(packet.getData(), 0, packet.getLength()));
+
+        // 2. Read and send response to client on port 4001
+        System.out.println("\nEnter message to be sent:");
+        byte[] sendData = scan.nextLine().getBytes();
+
+        socket.send(new DatagramPacket(sendData, sendData.length,
+                InetAddress.getLocalHost(), 4001));
+
+        System.out.println("\nMessage sent\nConnection terminated");
+        socket.close();
+        scan.close();
+    }
+}
+
+
+*****UDP CLIENT SIDE****
+import java.net.*;
+
+public class udpclient {
+    public static void main(String[] args) throws Exception {
+        DatagramSocket socket = new DatagramSocket(4001);
+
+        // 1. Send handshake to server on port 4000
+        byte[] sendData = "connected to client".getBytes();
+
+        socket.send(new DatagramPacket(sendData, sendData.length,
+                InetAddress.getLocalHost(), 4000));
+
+        System.out.println("connected to server");
+
+        // 2. Receive message from server
+        byte[] buf = new byte[1024];
+        DatagramPacket packet = new DatagramPacket(buf, buf.length);
+        socket.receive(packet);
+
+        System.out.println("\nmessage:\n" +
+                new String(packet.getData(), 0, packet.getLength()));
+
+        socket.close();
+    }
+}
+
