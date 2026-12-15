@@ -1,0 +1,30 @@
+import java.security.*;
+import java.util.*;
+import javax.crypto.Cipher;
+
+public class rsa {
+    public static void main(String[] args) throws Exception {
+        // 1. Generate 2048-bit RSA Key Pair (Public & Private)
+        KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
+        keyGen.initialize(2048);
+        KeyPair pair = keyGen.generateKeyPair();
+
+        // 2. Read plaintext message from user
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter the text to encrypt: ");
+        String input = sc.nextLine();
+
+        // 3. Encrypt using Public Key
+        Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+        cipher.init(Cipher.ENCRYPT_MODE, pair.getPublic());
+        byte[] encryptedBytes = cipher.doFinal(input.getBytes());
+        System.out.println("Encrypted Text: " + Base64.getEncoder().encodeToString(encryptedBytes));
+
+        // 4. Decrypt using Private Key
+        cipher.init(Cipher.DECRYPT_MODE, pair.getPrivate());
+        byte[] decryptedBytes = cipher.doFinal(encryptedBytes);
+        System.out.println("Decrypted Text: " + new String(decryptedBytes));
+
+        sc.close();
+    }
+}
