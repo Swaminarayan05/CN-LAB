@@ -1,0 +1,82 @@
+ContentsServer.java
+
+import java.net.*;
+import java.io.*;
+
+public class ContentsServer {
+    public static void main(String args[]) throws Exception {
+        // 1. Establish server socket on port 4000
+        ServerSocket sersock = new ServerSocket(4000);
+        System.out.println("Server ready for connection");
+
+        // 2. Wait and accept client connection
+        Socket sock = sersock.accept();
+        System.out.println("Connection is successful and waiting for client request");
+
+        // 3. Read the requested file name from the client
+        InputStream istream = sock.getInputStream();
+        BufferedReader fileRead = new BufferedReader(new InputStreamReader(istream));
+        String fname = fileRead.readLine();
+
+        // 4. Read the file from local disk and send line-by-line over socket
+        OutputStream ostream = sock.getOutputStream();
+        PrintWriter pwrite = new PrintWriter(ostream, true);
+
+        try {
+            BufferedReader contentRead = new BufferedReader(new FileReader(fname));
+            String str;
+            while ((str = contentRead.readLine()) != null) {
+                pwrite.println(str);
+            }
+            contentRead.close();
+        } catch (FileNotFoundException e) {
+            pwrite.println("Error: File not found on server!");
+        }
+
+        // 5. Clean up network sockets
+        pwrite.close();
+        fileRead.close();
+        sock.close();
+        sersock.close();
+    }
+}
+
+
+
+
+ContentsClient.java
+
+import java.net.*;
+import java.io.*;
+
+public class ContentsClient {
+    public static void main(String args[]) throws Exception {
+        // 1. Connect to the server on localhost port 4000
+        Socket sock = new Socket("127.0.0.1", 4000);
+
+        // 2. Read the desired file name from the user via keyboard
+        System.out.print("Enter the file name: ");
+        BufferedReader keyRead = new BufferedReader(new InputStreamReader(System.in));
+        String fname = keyRead.readLine();
+
+        // 3. Send the file name to the server
+        OutputStream ostream = sock.getOutputStream();
+        PrintWriter pwrite = new PrintWriter(ostream, true);
+        pwrite.println(fname);
+
+        // 4. Receive and display the contents sent by the server
+        InputStream istream = sock.getInputStream();
+        BufferedReader socketRead = new BufferedReader(new InputStreamReader(istream));
+        String str;
+        System.out.println("\n--- File Contents Received from Server ---");
+        while ((str = socketRead.readLine()) != null) {
+            System.out.println(str);
+        }
+
+        // 5. Close streams and socket
+        pwrite.close();
+        socketRead.close();
+        keyRead.close();
+        sock.close();
+    }
+}
